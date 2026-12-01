@@ -1,0 +1,27 @@
+{
+    "name":  "basil-brass-events",
+    "version":  "0.1.0",
+    "private":  true,
+    "scripts":  {
+                    "dev":  "next dev",
+                    "build":  "next build",
+                    "start":  "next start",
+                    "test":  "node --experimental-strip-types scripts/test.ts",
+                    "samples":  "node scripts/make-samples.mjs",
+                    "typecheck":  "tsc --noEmit",
+                    "lint":  "tsc --noEmit"
+                },
+    "dependencies":  {
+                         "exceljs":  "^4.4.0",
+                         "next":  "15.5.29",
+                         "react":  "19.1.0",
+                         "react-dom":  "19.1.0",
+                         "zod":  "^4.6.7"
+                     },
+    "devDependencies":  {
+                            "@types/node":  "^20",
+                            "@types/react":  "^19",
+                            "@types/react-dom":  "^19",
+                            "typescript":  "^5"
+                        }
+}
