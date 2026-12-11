@@ -315,18 +315,34 @@ function generate(key: string, model: string, items: { id: string; text: string 
   });
 }
 
+/** Gemini answers 429/5xx under load. Retry a couple of times with a short backoff. */
+async function generateWithRetry(
+  key: string,
+  model: string,
+  items: { id: string; text: string }[],
+): Promise<Response> {
+  const delays = [700, 1500, 2500];
+  let res = await generate(key, model, items);
+  for (const delay of delays) {
+    if (![429, 500, 502, 503, 504].includes(res.status)) break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    res = await generate(key, model, items);
+  }
+  return res;
+}
+
 async function runBatch(
   key: string,
   items: { id: string; text: string }[],
 ): Promise<{ model: string; results: AIResult[] }> {
   let model = currentModel();
-  let res = await generate(key, model, items);
+  let res = await generateWithRetry(key, model, items);
   if (res.status === 404 && !process.env.GEMINI_MODEL?.trim()) {
     const found = await discoverModel(key);
     if (!found) throw new Error("model 404 and no flash model was listed");
     learnedModel = found;
     model = found;
-    res = await generate(key, model, items);
+    res = await generateWithRetry(key, model, items);
   }
   if (!res.ok) throw new Error(`Gemini returned HTTP ${res.status}`);
   const body = (await res.json()) as {
