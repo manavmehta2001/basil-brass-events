@@ -1,5 +1,8 @@
 # Basil & Brass Events: getting the headcount right
 
+**Live:** https://basil-brass-events-manav.vercel.app (open, no login)  
+**Repo:** https://github.com/manavmehta2001/basil-brass-events
+
 A Next.js app that turns one event's guest list into a reliable headcount, a dietary summary, and the emails that produce them. The host uploads an Excel workbook. The app runs the whole RSVP timeline on a virtual clock, reads guest replies with Google Gemini (with a keyword fallback), and returns the outbox plus one **Final headcount** email for the host. Nobody has to chase guests, and the caterer is never contacted.
 
 - Stack: Next.js 15.5 App Router, TypeScript, `exceljs`, `zod` v4, Google Gemini REST.
@@ -81,16 +84,16 @@ Responses:
 
 ```bash
 # the sample scenario
-curl -X POST https://<your-app>.vercel.app/api/process \
+curl -X POST https://basil-brass-events-manav.vercel.app/api/process \
   -F file=@public/samples/full-scenario.xlsx
 
 # replace the sheet's replies for one run
-curl -X POST https://<your-app>.vercel.app/api/process \
+curl -X POST https://basil-brass-events-manav.vercel.app/api/process \
   -F file=@public/samples/full-scenario.xlsx \
   -F 'replies=[{"guest_id":"G009","minute":20,"text":"yes, just me"}]'
 
 # JSON
-curl -X POST https://<your-app>.vercel.app/api/process \
+curl -X POST https://basil-brass-events-manav.vercel.app/api/process \
   -H 'Content-Type: application/json' \
   -d '{"guests":[{"guest_id":"G001","name":"Neha Joshi","email":"neha.joshi@example.com","vip":"Yes"}],"event":{"event_id":"EV-01","event_name":"Annual Client Dinner","venue_capacity":60,"host_email":"host@example.com","reminder_gap_minutes":15,"rsvp_window_minutes":45},"replies":[{"guest_id":"G001","minute":5,"text":"Yes, bringing my wife"}]}'
 ```
