@@ -375,6 +375,30 @@ async function main() {
     assert.deepEqual(f.dietary, ["Jain"]);
   });
 
+  console.log("Optional real email");
+
+  await check("real email is off by default and only goes to allowlisted addresses", async () => {
+    const saved = { k: process.env.RESEND_API_KEY, a: process.env.MAIL_ALLOWLIST };
+    try {
+      delete process.env.RESEND_API_KEY;
+      delete process.env.MAIL_ALLOWLIST;
+      const mail = await import("../lib/mail.ts");
+      assert.equal(mail.mailConfigured(), false);
+      assert.equal(mail.recipientAllowed("anyone@example.com"), false);
+      process.env.RESEND_API_KEY = "test-key";
+      process.env.MAIL_ALLOWLIST = "Me@Example.com, other@example.com";
+      assert.equal(mail.mailConfigured(), true);
+      assert.equal(mail.recipientAllowed("me@example.com"), true);
+      assert.equal(mail.recipientAllowed("guest@example.com"), false);
+      assert.equal(mail.recipientAllowed("not an email"), false);
+    } finally {
+      if (saved.k === undefined) delete process.env.RESEND_API_KEY;
+      else process.env.RESEND_API_KEY = saved.k;
+      if (saved.a === undefined) delete process.env.MAIL_ALLOWLIST;
+      else process.env.MAIL_ALLOWLIST = saved.a;
+    }
+  });
+
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length) {
     console.log("Failed: " + failures.join("; "));

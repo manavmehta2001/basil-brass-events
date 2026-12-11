@@ -316,6 +316,8 @@ function ValidResult({ r }: { r: Ok }) {
         <pre className="mono">{r.final_headcount_text}</pre>
       </section>
 
+      <EmailCard r={r} />
+
       {r.escalations.length > 0 && (
         <section className="escalations">
           {r.escalations.map((e) => (
@@ -406,6 +408,57 @@ function ValidResult({ r }: { r: Ok }) {
         </ul>
       </details>
     </>
+  );
+}
+
+function EmailCard({ r }: { r: Ok }) {
+  const [to, setTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function send() {
+    setBusy(true);
+    setMsg(null);
+    const emails = r.emails
+      .filter((e) => e.type === "final_headcount" || e.type === "escalation")
+      .map((e) => ({ subject: e.subject, body: e.body }));
+    try {
+      const res = await fetch("/api/send", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ to: to.trim(), emails }),
+      });
+      const data = (await res.json()) as { ok?: boolean; sent?: number; message?: string; results?: { detail: string; ok: boolean }[] };
+      if (data.ok) setMsg({ ok: true, text: `Sent ${data.sent} email(s) to ${to.trim()}. Check the inbox (and spam).` });
+      else setMsg({ ok: false, text: data.message ?? data.results?.find((x) => !x.ok)?.detail ?? "The email could not be sent." });
+    } catch (err) {
+      setMsg({ ok: false, text: `The request failed: ${err instanceof Error ? err.message : String(err)}` });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Email this result (optional)</h2>
+      <p className="small muted">
+        Sends the final headcount and any VIP escalation as real emails. Only addresses on the server&apos;s allowlist
+        work; guests and hosts in the uploaded file are never emailed.
+      </p>
+      <div className="reply-row" style={{ gridTemplateColumns: "1fr auto" }}>
+        <input
+          aria-label="your email address"
+          type="email"
+          placeholder="your email address"
+          value={to}
+          onChange={(e) => setTo(e.target.value)}
+        />
+        <button type="button" className="primary" disabled={busy || !to.trim()} onClick={send}>
+          {busy ? "Sending..." : "Email me"}
+        </button>
+      </div>
+      {msg && <p className={msg.ok ? "small" : "small error-text"}>{msg.text}</p>}
+    </section>
   );
 }
 

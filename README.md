@@ -124,6 +124,21 @@ Environment variables:
 | `GEMINI_MODEL` | Optional model override |
 | `DISABLE_AI=1` | Use keyword rules only |
 
+## Optional real email
+
+The app simulates every email by default. A small optional feature can send the **final headcount and any VIP escalation** as real email to one address you control.
+
+- The "Email this result" card on the results page calls `POST /api/send`.
+- It is off unless both `RESEND_API_KEY` and `MAIL_ALLOWLIST` are set. The recipient must be on `MAIL_ALLOWLIST` (comma-separated), so guests and hosts named in an uploaded file are never emailed.
+- `MAIL_FROM` is optional. The default sender is Resend's `onboarding@resend.dev`, which can only deliver to the address that owns the Resend account.
+- `POST /api/process` never sends real email.
+
+| Name | Purpose |
+|---|---|
+| `RESEND_API_KEY` | Resend key. Set in Vercel as a secret. |
+| `MAIL_ALLOWLIST` | Addresses real email may be sent to, comma-separated |
+| `MAIL_FROM` | Optional sender address |
+
 ## Run locally
 
 Requires Node 20 or newer.
