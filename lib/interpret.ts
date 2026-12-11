@@ -124,11 +124,11 @@ function plusOnes(t: string): number {
   // "bring/with/plus ..." or a named companion such as "my wife and I are vegetarian".
   const m =
     /\b(?:bring(?:ing)?|brings|with|plus)\b\s+([^.;!?\n]+)/.exec(t) ??
-    /\b(?:my|our)\s+(?:wife|husband|partner|spouse|son|daughter|kids?|children|friends?|colleagues?|guests?|parents?|mother|father|family)\b[^.;!?\n]*/.exec(t);
+    /\b(?:my|our)\s+(?:wife|husband|partner|spouse|son|daughter|kids?|children|friends?|colleagues?|guests?|parents?|mother|father|family)\b[^.;!?\n,]*/.exec(t);
   if (!m) return 0;
   const segment = m.length > 1 ? m[1] : m[0];
   let total = 0;
-  for (const part of segment.split(/,|\band\b|&|\bwith\b/)) total += partCount(part);
+  for (const part of segment.split(/,|\s[-–—]+\s|\band\b|&|\bwith\b/)) total += partCount(part);
   return clampInt(total);
 }
 
@@ -143,7 +143,7 @@ function peopleIn(clause: string): number {
 
 function dietaryFrom(t: string): string[] {
   const out: string[] = [];
-  for (const clause of t.split(/[.;!?\n,]+|\bbut\b/)) {
+  for (const clause of t.split(/[.;!?\n,:]+|\s[-–—]+\s|\bbut\b/)) {
     if (!clause.trim()) continue;
     const n = peopleIn(clause);
     for (const rule of DIETARY_RULES) {

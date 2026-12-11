@@ -365,6 +365,14 @@ async function main() {
 
     const d = keywordInterpret("Count me in. I'm bringing +1");
     assert.equal(d.plus_ones, 1);
+
+    const e = keywordInterpret("Count me in! My wife and I are both vegetarian, so that is two veggie meals.");
+    assert.equal(e.plus_ones, 1);
+    assert.deepEqual(e.dietary, ["Vegetarian", "Vegetarian"]);
+
+    const f = keywordInterpret("I am coming with two colleagues - one of them is Jain");
+    assert.equal(f.plus_ones, 2);
+    assert.deepEqual(f.dietary, ["Jain"]);
   });
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
